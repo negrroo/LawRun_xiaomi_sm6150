@@ -306,9 +306,8 @@ static int ctl_elem_read_user(struct snd_card *card,
 	err = snd_power_wait(card, SNDRV_CTL_POWER_D0);
 	if (err < 0)
 		goto error;
-	err = snd_ctl_elem_read(card, &data);
 	down_read(&card->controls_rwsem);
-	err = snd_ctl_elem_read(card, data);
+	err = snd_ctl_elem_read(card, &data);
 	up_read(&card->controls_rwsem);
 	if (err < 0)
 		goto error;
@@ -333,9 +332,8 @@ static int ctl_elem_write_user(struct snd_ctl_file *file,
 	err = snd_power_wait(card, SNDRV_CTL_POWER_D0);
 	if (err < 0)
 		goto error;
-	err = snd_ctl_elem_write(card, file, &data);
 	down_write(&card->controls_rwsem);
-	err = snd_ctl_elem_write(card, file, data);
+	err = snd_ctl_elem_write(card, file, &data);
 	up_write(&card->controls_rwsem);
 	if (err < 0)
 		goto error;
