@@ -1,5 +1,8 @@
 name: TEST build davinci (sm6150) installer (upstream-4.14.336 + tuning, NOT a release)
-on: workflow_dispatch
+on:
+  push:
+    branches: [test-davinci-17.0]
+  workflow_dispatch:
 env:
   VER: '17.0-TEST'
 jobs:
