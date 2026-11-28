@@ -323,7 +323,7 @@ static inline int wait_for_random_bytes(void)
 }
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0) && LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) && !defined(ISRHEL8)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0) && LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 336) && !defined(ISRHEL8) /* 4.14.336+ has the rewritten random subsystem providing rng_is_initialized() and wait_for_random_bytes() */
 #include <linux/random.h>
 #include <linux/slab.h>
 struct rng_is_initialized_callback {
