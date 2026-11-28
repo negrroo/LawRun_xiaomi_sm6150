@@ -12,6 +12,7 @@ jobs:
           fetch-depth: 1
       - name: KernelSU (drivers/kernelsu -> ../KernelSU/kernel)
         run: |
+          rm -f KernelSU
           git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next KernelSU
           echo 'ccflags-y += -std=gnu99' >> KernelSU/kernel/Makefile
           test -f drivers/kernelsu/Kconfig && echo symlink-ok
