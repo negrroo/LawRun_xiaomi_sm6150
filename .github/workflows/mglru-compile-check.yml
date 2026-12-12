@@ -1,0 +1,38 @@
+name: Check davinci MGLRU configuration and compile
+on:
+  push:
+    branches: [lawrun_boot]
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up KernelSU and toolchains
+        shell: bash
+        run: |
+          rm -f KernelSU
+          git clone --depth 1 -b next https://github.com/negrroo/KernelSU-Next KernelSU
+          echo 'ccflags-y += -std=gnu99' >> KernelSU/kernel/Makefile
+          test -f drivers/kernelsu/Kconfig
+          sudo apt-get update -q
+          sudo apt-get install -y clang-14 lld-14 llvm-14 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi bc bison flex libssl-dev libelf-dev
+      - name: Verify effective configuration and compile MGLRU objects
+        shell: bash
+        run: |
+          export ARCH=arm64 SUBARCH=arm64
+          build=(make O=out CC=clang-14 LD=ld.lld-14 AR=llvm-ar-14 NM=llvm-nm-14 OBJCOPY=llvm-objcopy-14 OBJDUMP=llvm-objdump-14 STRIP=llvm-strip-14 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-)
+          "${build[@]}" davinci_defconfig
+          scripts/config --file out/.config -d CC_WERROR
+          "${build[@]}" olddefconfig
+          grep -Fx 'CONFIG_LRU_GEN=y' out/.config
+          grep -Fx 'CONFIG_LRU_GEN_ENABLED=y' out/.config
+          grep -Fx 'CONFIG_MEMCG=y' out/.config
+          grep -Fx '# CONFIG_TRANSPARENT_HUGEPAGE is not set' out/.config
+          "${build[@]}" -j4 mm/vmscan.o mm/workingset.o mm/swap.o mm/memory.o mm/mmzone.o mm/memcontrol.o mm/page_alloc.o mm/rmap.o mm/filemap.o 2>&1 | tee compile.log
+          for obj in vmscan workingset swap memory mmzone memcontrol page_alloc rmap filemap; do
+            test -s "out/mm/$obj.o"
+          done
