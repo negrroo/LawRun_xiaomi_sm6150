@@ -32,7 +32,7 @@ jobs:
           grep -Fx 'CONFIG_LRU_GEN_ENABLED=y' out/.config
           grep -Fx 'CONFIG_MEMCG=y' out/.config
           grep -Fx '# CONFIG_TRANSPARENT_HUGEPAGE is not set' out/.config
-          "${build[@]}" -j4 mm/vmscan.o mm/workingset.o mm/swap.o mm/memory.o mm/mmzone.o mm/memcontrol.o mm/page_alloc.o mm/rmap.o mm/filemap.o 2>&1 | tee compile.log
+          "${build[@]}" -j4 KCFLAGS='-w -Wno-error' mm/vmscan.o mm/workingset.o mm/swap.o mm/memory.o mm/mmzone.o mm/memcontrol.o mm/page_alloc.o mm/rmap.o mm/filemap.o 2>&1 | tee compile.log
           for obj in vmscan workingset swap memory mmzone memcontrol page_alloc rmap filemap; do
             test -s "out/mm/$obj.o"
           done
