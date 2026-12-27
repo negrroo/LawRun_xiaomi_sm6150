@@ -22,6 +22,10 @@ dtbo-$(CONFIG_MACH_XIAOMI_TOCO) += toco-sdmmagpie-overlay.dtbo
 toco-sdmmagpie-overlay.dtbo-base := xiaomi-sdmmagpie.dtb
 
 dtbo-$(CONFIG_MACH_XIAOMI_TUCANA) += tucana-sdmmagpie-overlay.dtbo
+dtb-$(CONFIG_MACH_XIAOMI_SURYA) += surya-sdmmagpie.dtb
+dtbo-$(CONFIG_MACH_XIAOMI_SURYA) += surya-sdmmagpie-overlay.dtbo
+surya-sdmmagpie-overlay.dtbo-base := surya-sdmmagpie.dtb
+
 tucana-sdmmagpie-overlay.dtbo-base := xiaomi-sdmmagpie.dtb
 endif
 else
